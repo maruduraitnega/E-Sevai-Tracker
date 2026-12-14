@@ -1,0 +1,36 @@
+{
+  "name": "E-Sevai Maiyam Register - TNEFATPR617-01",
+  "short_name": "E-Sevai Tracker",
+  "description": "Customer Visit & Service Register with offline storage, Google Drive sync, WhatsApp & Phone call integration.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f4c81",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Customer Entry",
+      "short_name": "New Entry",
+      "description": "Add a new customer visit record",
+      "url": "./index.html?action=new",
+      "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Pending Applications",
+      "short_name": "Pending",
+      "description": "View pending certificates & applications",
+      "url": "./index.html?filter=Pending",
+      "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

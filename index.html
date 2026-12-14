@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="E-Sevai Maiyam Customer Visit & Service Register PWA with offline storage, Google Drive sync, WhatsApp and Phone Call integration." />
+  <title>E-Sevai Tracker | TNEFATPR617-01</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Desktop / Tablet Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">eS</div>
+        <div class="brand-text">
+          <strong id="sidebarCentreName">E-SEVAI MAIYAM</strong>
+          <span id="sidebarCentreCode">TNEFATPR617-01</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="register">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label" data-i18n="nav_register">Register</span>
+        </button>
+        <button class="nav-item" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label" data-i18n="nav_dashboard">Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="sync">
+          <span class="nav-icon">☁️</span>
+          <span class="nav-label" data-i18n="nav_sync">Drive & Backup</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label" data-i18n="nav_settings">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="installAppBtnSidebar" class="btn btn-outline btn-sm btn-block hidden">
+          📲 <span data-i18n="install_app">Install App</span>
+        </button>
+        <div class="sync-status-card" id="sidebarSyncStatus">
+          <span class="status-dot dot-local"></span>
+          <span class="status-text">Local Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand-dot">eS</div>
+          <div>
+            <h1 class="topbar-title" id="headerCentreTitle">E-SEVAI MAIYAM - TNEFATPR617-01</h1>
+            <p class="topbar-subtitle" id="headerSubtitle">Customer Visit &amp; Service Register • வாடிக்கையாளர் வருகை பதிவேடு</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="sync-pill" id="topbarDevicePill" title="Click to change Device Name" style="cursor:pointer;">
+            <span>💻</span>
+            <span id="topbarDeviceLabel">My Device</span>
+          </div>
+          <div class="sync-pill" id="topbarSyncPill" title="Storage & Sync Status">
+            <span class="status-dot dot-local"></span>
+            <span id="topbarSyncLabel">Saved Locally</span>
+          </div>
+          <button id="langToggleBtn" class="btn btn-ghost btn-sm" title="Switch English / Tamil">தமிழ் / EN</button>
+          <button id="installAppBtnTop" class="btn btn-outline btn-sm hidden">📲 Install</button>
+          <button id="addEntryBtnTop" class="btn btn-primary btn-sm hide-mobile">+ New Entry</button>
+        </div>
+      </header>
+
+      <!-- View: Register -->
+      <main id="view-register" class="view active">
+        <!-- Quick Summary Strip -->
+        <section class="kpi-strip" aria-label="Quick Summary">
+          <div class="kpi-mini">
+            <span class="kpi-mini-label" data-i18n="kpi_total_entries">Total Entries</span>
+            <strong class="kpi-mini-val" id="kpiTotalCount">0</strong>
+          </div>
+          <div class="kpi-mini">
+            <span class="kpi-mini-label" data-i18n="kpi_pending">Pending</span>
+            <strong class="kpi-mini-val text-amber" id="kpiPendingCount">0</strong>
+          </div>
+          <div class="kpi-mini">
+            <span class="kpi-mini-label" data-i18n="kpi_received">Received (Yes)</span>
+            <strong class="kpi-mini-val text-green" id="kpiYesCount">0</strong>
+          </div>
+          <div class="kpi-mini">
+            <span class="kpi-mini-label" data-i18n="kpi_rejected">Rejected / No</span>
+            <strong class="kpi-mini-val text-red" id="kpiNoCount">0</strong>
+          </div>
+          <div class="kpi-mini">
+            <span class="kpi-mini-label" data-i18n="kpi_total_fee">Total Collection</span>
+            <strong class="kpi-mini-val text-primary" id="kpiTotalFee">₹0</strong>
+          </div>
+        </section>
+
+        <!-- Search, Filter, Sort & Export Toolbar -->
+        <section class="toolbar">
+          <div class="toolbar-row">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search name, mobile, village, app no, service, remarks... (Press /)"
+                autocomplete="off"
+              />
+              <button id="clearSearchBtn" class="clear-btn hidden" aria-label="Clear search">✕</button>
+            </div>
+
+            <div class="filter-pills" role="group" aria-label="Status Filter">
+              <button class="pill active" data-filter="ALL">All</button>
+              <button class="pill" data-filter="Pending">Pending</button>
+              <button class="pill" data-filter="Yes">Yes</button>
+              <button class="pill" data-filter="No">No / Rej</button>
+            </div>
+          </div>
+
+          <div class="toolbar-row toolbar-advanced">
+            <div class="filter-group">
+              <label class="mini-label" for="dateFromInput">From</label>
+              <input type="date" id="dateFromInput" class="date-filter" title="From Date" />
+              <label class="mini-label" for="dateToInput">To</label>
+              <input type="date" id="dateToInput" class="date-filter" title="To Date" />
+              <select id="villageFilterSelect" class="select-filter" title="Filter by Village">
+                <option value="">All Villages</option>
+              </select>
+              <select id="serviceFilterSelect" class="select-filter" title="Filter by Service">
+                <option value="">All Services</option>
+              </select>
+              <select id="remarksFilterSelect" class="select-filter" title="Filter by Remarks">
+                <option value="">All Remarks</option>
+                <option value="__HAS__">Has Any Remarks</option>
+              </select>
+              <select id="filterFieldSelect" class="select-filter" title="Filter by Specific Parameter">
+                <option value="">Filter Param: Any</option>
+                <option value="slNo">Sl. No.</option>
+                <option value="customerName">Customer Name</option>
+                <option value="mobileNumber">Mobile No.</option>
+                <option value="applicationNumber">Application No.</option>
+                <option value="addressVillage">Village / Address</option>
+                <option value="serviceDetails">Service</option>
+                <option value="remarks">Remarks 1</option>
+                <option value="remarksDetail">Remarks 2</option>
+                <option value="deviceName">Device Name</option>
+                <option value="feeMin">Total Fee &gt;=</option>
+                <option value="feeMax">Total Fee &lt;=</option>
+              </select>
+              <input type="text" id="filterValueInput" class="date-filter" placeholder="Filter value..." style="max-width:140px;" />
+              <button id="resetFiltersBtn" class="btn btn-ghost btn-sm hidden">Reset</button>
+            </div>
+
+            <div class="sort-export-group">
+              <select id="sortBySelect" class="select-filter" title="Sort By">
+                <option value="slNo">Sort: Sl. No.</option>
+                <option value="date">Sort: Date</option>
+                <option value="customerName">Sort: Name</option>
+                <option value="mobileNumber">Sort: Mobile No.</option>
+                <option value="addressVillage">Sort: Village</option>
+                <option value="serviceDetails">Sort: Service</option>
+                <option value="applicationNumber">Sort: Application No.</option>
+                <option value="totalFee">Sort: Total Fee</option>
+                <option value="docReceived">Sort: Status</option>
+              </select>
+              <button id="sortDirBtn" class="btn btn-outline btn-sm" title="Toggle Sort Order">↓ Desc</button>
+
+              <div class="export-group" title="Export currently filtered & sorted entries">
+                <button id="exportFilteredCsvBtn" class="btn btn-outline btn-sm">CSV</button>
+                <button id="exportFilteredXlsxBtn" class="btn btn-outline btn-sm">XLSX</button>
+                <button id="exportFilteredPdfBtn" class="btn btn-primary btn-sm">PDF</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Desktop Table View -->
+        <section class="table-container card" aria-label="Customer Register Table">
+          <table class="register-table" id="registerTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="slNo">Sl. ↕</th>
+                <th class="sortable" data-sort="date">Date ↕</th>
+                <th class="sortable" data-sort="customerName">Customer &amp; Village ↕</th>
+                <th class="sortable" data-sort="mobileNumber">Mobile ↕</th>
+                <th class="sortable" data-sort="serviceDetails">Service / Application ↕</th>
+                <th class="sortable" data-sort="applicationNumber">App No. ↕</th>
+                <th class="num-col sortable" data-sort="totalFee">Fee (₹) ↕</th>
+                <th class="sortable" data-sort="docReceived">Status ↕</th>
+                <th>Remarks 1 &amp; 2</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="registerTableBody"></tbody>
+          </table>
+        </section>
+
+        <!-- Mobile / Tablet Card View -->
+        <section class="cards-container" id="registerCardsContainer" aria-label="Customer Register Cards"></section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">📒</div>
+          <h3>No customer entries found</h3>
+          <p>Add your first customer visit, import your existing Excel/CSV register, or load sample entries to get started.</p>
+          <div class="empty-actions">
+            <button class="btn btn-primary" id="emptyNewEntryBtn">+ Add Customer Entry</button>
+            <button class="btn btn-outline" id="emptyLoadSampleBtn">Load Sample Data</button>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-bar" id="paginationBar">
+          <span id="paginationInfo" class="pagination-info">Showing 0 entries</span>
+          <div class="pagination-btns">
+            <button id="prevPageBtn" class="btn btn-outline btn-sm" disabled>← Prev</button>
+            <button id="nextPageBtn" class="btn btn-outline btn-sm" disabled>Next →</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- View: Dashboard -->
+      <main id="view-dashboard" class="view">
+        <div class="view-header">
+          <h2>Centre Analytics &amp; Daily Summary</h2>
+          <p>Overview of collections, pending applications, and popular services</p>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card dash-card">
+            <span class="dash-label">Today's Visits</span>
+            <strong class="dash-val" id="dashTodayVisits">0</strong>
+            <span class="dash-sub" id="dashTodayDate">--</span>
+          </div>
+          <div class="card dash-card">
+            <span class="dash-label">Today's Collection</span>
+            <strong class="dash-val text-primary" id="dashTodayFee">₹0.00</strong>
+            <span class="dash-sub">App + Print + Xerox</span>
+          </div>
+          <div class="card dash-card">
+            <span class="dash-label">Pending Follow-ups</span>
+            <strong class="dash-val text-amber" id="dashPending">0</strong>
+            <span class="dash-sub">Awaiting certificate/approval</span>
+          </div>
+          <div class="card dash-card">
+            <span class="dash-label">Total Revenue (All Time)</span>
+            <strong class="dash-val text-green" id="dashAllRevenue">₹0.00</strong>
+            <span class="dash-sub" id="dashFeeBreakdown">App: ₹0 • Print: ₹0 • Xerox: ₹0</span>
+          </div>
+        </div>
+
+        <div class="dash-two-col">
+          <div class="card panel">
+            <h3>Top Services Requested</h3>
+            <div id="topServicesList" class="breakdown-list"></div>
+          </div>
+          <div class="card panel">
+            <h3>Top Villages</h3>
+            <div id="topVillagesList" class="breakdown-list"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- View: Google Drive & Backup -->
+      <main id="view-sync" class="view">
+        <div class="view-header">
+          <h2>Cloud Sync (Google Drive) &amp; Backup</h2>
+          <p>Your data is always saved locally on this device first. Connect Google Drive to sync across mobile and desktop.</p>
+        </div>
+
+        <div class="sync-grid">
+          <!-- Google Drive Card -->
+          <div class="card panel">
+            <div class="panel-head">
+              <h3>☁️ Google Drive Cloud Sync</h3>
+              <span class="badge" id="driveConnectionBadge">Not Connected</span>
+            </div>
+            <p class="muted-text">
+              Syncs your register securely to a file named <code>TNGEA_ESevai_Register.json</code> in your own Google Drive.
+            </p>
+            <div id="driveUserInfo" class="drive-user-box hidden">
+              <strong id="driveAccountName">Connected</strong>
+              <span id="driveLastSync">Last synced: Never</span>
+            </div>
+
+            <div class="form-group" style="margin-top:12px;">
+              <label for="driveScriptUrlInput">Google Apps Script Web App URL</label>
+              <div style="display:flex; gap:8px;">
+                <input type="url" id="driveScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;" />
+                <button type="button" id="saveDriveScriptUrlBtn" class="btn btn-outline btn-sm">Save URL</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="driveSignInBtn" class="btn btn-primary">🔗 Connect &amp; Sync</button>
+              <button id="driveSyncNowBtn" class="btn btn-success hidden">🔄 Sync Now (Upload &amp; Merge)</button>
+              <button id="drivePullBtn" class="btn btn-outline hidden">⬇️ Restore from Drive</button>
+              <button id="driveSignOutBtn" class="btn btn-ghost hidden">Disconnect</button>
+            </div>
+
+            <details class="setup-guide">
+              <summary>How to set up Google Apps Script Sync (Free, 2 minutes)</summary>
+              <ol>
+                <li>Open <a href="https://script.google.com/" target="_blank" rel="noopener">script.google.com</a> and click <strong>New project</strong>.</li>
+                <li>Delete the default code and paste the Apps Script code:
+                  <button type="button" id="copyAppsScriptBtn" class="btn btn-outline btn-xs" style="margin-left:6px;">📋 Copy Code</button>
+                </li>
+                <li>Click <strong>Deploy → New deployment</strong> → select type <strong>Web app</strong>.</li>
+                <li>Set <em>Execute as</em>: <strong>Me</strong>, and <em>Who has access</em>: <strong>Anyone</strong> → click <strong>Deploy</strong> and authorize Drive access.</li>
+                <li>Copy the <strong>Web app URL</strong> (ending in <code>/exec</code>), paste it above, and click <strong>Connect &amp; Sync</strong>.</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- Import / Export Card -->
+          <div class="card panel">
+            <h3>📁 Import &amp; Export (Excel CSV / JSON)</h3>
+            <p class="muted-text">
+              Import your existing <em>Customer Visit Register</em> (save your Excel sheet as CSV UTF-8) or export a backup anytime.
+            </p>
+            <div class="btn-row">
+              <label class="btn btn-outline file-btn">
+                📥 Import CSV / JSON
+                <input type="file" id="importFileInput" accept=".csv,.json" hidden />
+              </label>
+              <button id="exportCsvBtn" class="btn btn-primary">📤 Export Excel CSV</button>
+              <button id="exportJsonBtn" class="btn btn-outline">💾 Export JSON Backup</button>
+            </div>
+            <hr class="divider" />
+            <div class="btn-row">
+              <button id="loadSampleBtn" class="btn btn-ghost btn-sm">✨ Load Sample Entries</button>
+              <button id="clearAllDataBtn" class="btn btn-danger-ghost btn-sm">🗑️ Clear Local Data</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- View: Settings -->
+      <main id="view-settings" class="view">
+        <div class="view-header">
+          <h2>App Settings</h2>
+          <p>Customize your E-Sevai centre details, Google Drive Client ID, and WhatsApp message templates.</p>
+        </div>
+
+        <form id="settingsForm" class="card panel settings-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="settingCentreName">Centre Name</label>
+              <input type="text" id="settingCentreName" placeholder="E-SEVAI MAIYAM" required />
+            </div>
+            <div class="form-group">
+              <label for="settingCentreCode">Centre ID / Code</label>
+              <input type="text" id="settingCentreCode" placeholder="TNEFATPR617-01" required />
+            </div>
+            <div class="form-group full-width">
+              <label for="settingDeviceName">Device Name (e.g. Shop PC, Counter 1, Aravinth Mobile)</label>
+              <input type="text" id="settingDeviceName" placeholder="e.g. Shop PC" required />
+            </div>
+            <div class="form-group full-width">
+              <label for="settingAppsScriptUrl">Google Apps Script Web App URL (for Drive Sync)</label>
+              <input type="url" id="settingAppsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div class="form-group full-width">
+              <label for="settingWhatsappTemplate">Default WhatsApp Message Template</label>
+              <textarea id="settingWhatsappTemplate" rows="3"></textarea>
+              <small class="hint">Placeholders: <code>{name}</code>, <code>{service}</code>, <code>{appNo}</code>, <code>{status}</code>, <code>{totalFee}</code>, <code>{remarks}</code>, <code>{centre}</code></small>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="settingAutoSync" />
+                <span>Auto-sync to Google Drive when online</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bottom-nav-item active" data-view="register">
+        <span>📋</span>
+        <small>Register</small>
+      </button>
+      <button class="bottom-nav-item" data-view="dashboard">
+        <span>📊</span>
+        <small>Stats</small>
+      </button>
+      <button class="bottom-nav-fab" id="mobileFabBtn" aria-label="Add New Entry">+</button>
+      <button class="bottom-nav-item" data-view="sync">
+        <span>☁️</span>
+        <small>Sync</small>
+      </button>
+      <button class="bottom-nav-item" data-view="settings">
+        <span>⚙️</span>
+        <small>Settings</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Add / Edit Entry -->
+  <div id="entryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="entryModalTitle">New Customer Visit Entry</h2>
+        <button class="icon-btn" data-close-modal="entryModal" aria-label="Close">✕</button>
+      </div>
+      <form id="entryForm" class="modal-body">
+        <input type="hidden" id="entryId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="entrySlNo">Sl. No.</label>
+            <input type="number" id="entrySlNo" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="entryDate">Visit Date</label>
+            <input type="date" id="entryDate" required />
+          </div>
+          <div class="form-group">
+            <label for="entryName">Customer Name *</label>
+            <input type="text" id="entryName" placeholder="e.g. KATHIRVEL P" required />
+          </div>
+          <div class="form-group">
+            <label for="entryMobile">Mobile Number(s) *</label>
+            <input type="text" id="entryMobile" placeholder="e.g. 9876543210 or 9790130345 / 9043729866" required />
+          </div>
+          <div class="form-group full-width">
+            <label for="entryAddress">Address &amp; Village</label>
+            <input type="text" id="entryAddress" list="villageSuggestions" placeholder="e.g. PARAYAKATTUVALASU, MARUDURAI" />
+            <datalist id="villageSuggestions"></datalist>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="entryService">Service / Application Details *</label>
+            <input type="text" id="entryService" placeholder="e.g. TAMIL NILAM - PATTA + CITTA DOWNLOAD" required />
+            <div class="quick-chips" id="serviceQuickChips">
+              <button type="button" class="chip" data-service="TAMIL NILAM - CITTA + RSR DOWNLOAD">Tamil Nilam Chitta/RSR</button>
+              <button type="button" class="chip" data-service="TAMIL NILAM - PATTA TRANSFER + EC DOWNLOAD">Patta Transfer</button>
+              <button type="button" class="chip" data-service="REV - INCOME CERT APPLY">Income Cert</button>
+              <button type="button" class="chip" data-service="REV - COMMUNITY CERT APPLY">Community Cert</button>
+              <button type="button" class="chip" data-service="REV - RESIDENCE CERT APPLY">Residence Cert</button>
+              <button type="button" class="chip" data-service="TNPDS - SMART CARD">TNPDS Smart Card</button>
+              <button type="button" class="chip" data-service="E - AADHAR DOWNLOAD">E-Aadhaar</button>
+              <button type="button" class="chip" data-service="PAN CARD APPLICATION">PAN Card</button>
+              <button type="button" class="chip" data-service="VOTER ID CORRECTION">Voter ID</button>
+              <button type="button" class="chip" data-service="TNEB - SERVICE / BILL">TNEB</button>
+              <button type="button" class="chip" data-service="TNPSC ONLINE APPLICATION">TNPSC</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="entryAppNo">Application / Ticket No.</label>
+            <input type="text" id="entryAppNo" placeholder="e.g. TN-42026081812535" />
+          </div>
+          <div class="form-group">
+            <label for="entryDocReceived">Certificate / Document Received?</label>
+            <select id="entryDocReceived">
+              <option value="Pending">Pending</option>
+              <option value="Yes">Yes (Received)</option>
+              <option value="No">No (Rejected / Cancelled)</option>
+            </select>
+          </div>
+
+          <!-- Fee Section -->
+          <div class="fee-box full-width">
+            <div class="fee-field">
+              <label for="entryAppFee">Application Fee (₹)</label>
+              <input type="number" id="entryAppFee" min="0" step="1" value="0" />
+            </div>
+            <div class="fee-field">
+              <label for="entryPrintFee">Print Charges (₹)</label>
+              <input type="number" id="entryPrintFee" min="0" step="1" value="0" />
+            </div>
+            <div class="fee-field">
+              <label for="entryXeroxFee">Xerox Charges (₹)</label>
+              <input type="number" id="entryXeroxFee" min="0" step="1" value="0" />
+            </div>
+            <div class="fee-total">
+              <span>Total Fee</span>
+              <strong id="entryTotalFeeDisplay">₹0.00</strong>
+            </div>
+          </div>
+
+          <!-- 2 Remarks Tabs -->
+          <div class="form-group full-width">
+            <div class="remarks-tabs" role="tablist" aria-label="Remarks Tabs">
+              <button type="button" class="remarks-tab active" data-remarks-tab="1">Remarks 1 (Tag / Staff)</button>
+              <button type="button" class="remarks-tab" data-remarks-tab="2">Remarks 2 (Detailed Notes / Reason)</button>
+            </div>
+            <div id="remarksPanel1" class="remarks-panel active">
+              <input type="text" id="entryRemarks" placeholder="e.g. ARAVINTH, APPROVED, REJECTION" />
+            </div>
+            <div id="remarksPanel2" class="remarks-panel hidden">
+              <textarea id="entryRemarksDetail" rows="3" placeholder="Detailed remarks, rejection reason, or follow-up notes..."></textarea>
+            </div>
+          </div>
+
+          <!-- Digital Signature Pad -->
+          <div class="form-group full-width">
+            <div class="sig-header">
+              <label>Customer Signature</label>
+              <div class="sig-actions">
+                <label class="btn btn-outline btn-xs file-btn" title="Upload signature image from phone/PC">
+                  📁 Upload
+                  <input type="file" id="sigUploadInput" accept="image/*" hidden />
+                </label>
+                <button type="button" id="sigCameraBtn" class="btn btn-outline btn-xs" title="Open camera to take signature photo">📷 Camera</button>
+                <input type="file" id="sigCameraInput" accept="image/*" capture="environment" hidden />
+                <button type="button" id="sigManualBtn" class="btn btn-ghost btn-xs">Manual Sign</button>
+                <button type="button" id="sigClearBtn" class="btn btn-ghost btn-xs">Clear</button>
+              </div>
+            </div>
+            <div class="sig-pad-wrap">
+              <canvas id="signatureCanvas" width="520" height="120"></canvas>
+              <span id="sigPlaceholder" class="sig-placeholder">Sign here, upload image, or take photo (optional)</span>
+            </div>
+            <input type="hidden" id="entrySignatureData" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="entryModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: View / Print Receipt & Details -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Customer Application Details</h2>
+        <button class="icon-btn" data-close-modal="detailModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="detailPrintBtn">🖨️ Print Receipt</button>
+        <button type="button" class="btn btn-primary" id="detailEditBtn">✏️ Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: WhatsApp / Call Action Picker -->
+  <div id="contactModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="contactModalTitle">Contact Customer</h2>
+        <button class="icon-btn" data-close-modal="contactModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="contactModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Live Camera Capture for Signature -->
+  <div id="cameraModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index:75;">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Take Signature Photo</h2>
+        <button class="icon-btn" id="closeCameraModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <video id="cameraVideo" autoplay playsinline style="width:100%; max-height:300px; border-radius:10px; background:#000; object-fit:cover;"></video>
+        <p class="muted-text" style="margin:8px 0 0; font-size:12px;">Point camera at customer's signature and tap Capture.</p>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline btn-sm" id="cameraSwitchBtn">🔄 Flip</button>
+        <button type="button" class="btn btn-primary" id="cameraCaptureBtn">📸 Capture</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable PDF Report Container (visible only during PDF export) -->
+  <div id="pdfReportContainer" class="pdf-report-container hidden"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/db.js"></script>
+  <script src="./js/gdrive.js"></script>
+  <script src="./js/whatsapp-call.js"></script>
+  <script src="./js/signature.js"></script>
+  <script src="./js/export-xlsx.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
